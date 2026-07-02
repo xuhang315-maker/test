@@ -305,6 +305,13 @@
     const startBtn = document.getElementById("startBtn");
     const pauseBtn = document.getElementById("pauseBtn");
     const restartBtn = document.getElementById("restartBtn");
+    const touchButtons = {
+      ArrowUp: document.getElementById("touchUp"),
+      ArrowLeft: document.getElementById("touchLeft"),
+      ArrowRight: document.getElementById("touchRight"),
+      ArrowDown: document.getElementById("touchDown")
+    };
+    const touchPause = document.getElementById("touchPause");
 
     const game = createGame(getStoredBestScore());
     let loopId = null;
@@ -406,6 +413,18 @@
 
     restartBtn.addEventListener("click", () => {
       game.restart();
+      syncAndLoop();
+    });
+
+    Object.entries(touchButtons).forEach(([directionKey, button]) => {
+      button.addEventListener("click", () => {
+        game.queueDirection(directionKey);
+        syncAndLoop();
+      });
+    });
+
+    touchPause.addEventListener("click", () => {
+      game.pause();
       syncAndLoop();
     });
 
