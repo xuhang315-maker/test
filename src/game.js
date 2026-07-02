@@ -13,11 +13,15 @@
     ArrowRight: { x: 1, y: 0, opposite: "ArrowLeft" }
   };
 
-  function createInitialSnake() {
+  function createInitialSnake(directionKey) {
+    const initialDirection = DIRECTIONS[directionKey] ? directionKey : "ArrowRight";
+    const vector = DIRECTIONS[initialDirection];
+    const head = { x: 10, y: 10 };
+
     return [
-      { x: 10, y: 10 },
-      { x: 9, y: 10 },
-      { x: 8, y: 10 }
+      head,
+      { x: head.x - vector.x, y: head.y - vector.y },
+      { x: head.x - vector.x * 2, y: head.y - vector.y * 2 }
     ];
   }
 
@@ -41,13 +45,14 @@
     return available[Math.floor(Math.random() * available.length)];
   }
 
-  function createInitialState(bestScore) {
-    const snake = createInitialSnake();
+  function createInitialState(bestScore, directionKey) {
+    const initialDirection = DIRECTIONS[directionKey] ? directionKey : "ArrowRight";
+    const snake = createInitialSnake(initialDirection);
 
     return {
       snake,
-      directionKey: "ArrowRight",
-      pendingDirectionKey: "ArrowRight",
+      directionKey: initialDirection,
+      pendingDirectionKey: initialDirection,
       food: getRandomFoodPosition(snake),
       score: 0,
       bestScore,
@@ -207,7 +212,7 @@
 
         if (state.phase === "idle") {
           state = {
-            ...createInitialState(state.bestScore),
+            ...createInitialState(state.bestScore, directionKey),
             phase: "running",
             directionKey,
             pendingDirectionKey: directionKey,

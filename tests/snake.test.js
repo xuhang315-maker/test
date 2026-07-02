@@ -144,13 +144,47 @@ async function testTouchControlsStartAndPause() {
   });
 }
 
+async function testAllDirectionsCanStartFromIdle() {
+  await withPage(async (page) => {
+    const result = await page.evaluate(() => {
+      const directionKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+
+      return directionKeys.map((directionKey) => {
+        const game = window.SnakeGame.createGame(0);
+        game.queueDirection(directionKey);
+        const stateAfterStart = game.getState();
+        const stateAfterTick = game.tick();
+
+        return {
+          directionKey,
+          phaseAfterStart: stateAfterStart.phase,
+          phaseAfterTick: stateAfterTick.phase,
+          head: stateAfterTick.snake[0],
+          body: stateAfterTick.snake.slice(1)
+        };
+      });
+    });
+
+    for (const item of result) {
+      if (item.phaseAfterStart !== "running") {
+        throw new Error(`Expected ${item.directionKey} to start the game, got ${item.phaseAfterStart}`);
+      }
+
+      if (item.phaseAfterTick === "gameover") {
+        throw new Error(`Expected ${item.directionKey} not to self-collide on first tick`);
+      }
+    }
+  });
+}
+
 async function main() {
   const tests = [
     ["initial state", testInitialState],
     ["food spawn", testFoodNeverSpawnsOnSnake],
     ["collision", testCollisionEndsGame],
     ["restart", testRestartResetsScoreAndPhase],
-    ["touch controls", testTouchControlsStartAndPause]
+    ["touch controls", testTouchControlsStartAndPause],
+    ["idle start directions", testAllDirectionsCanStartFromIdle]
   ];
 
   for (const [name, testFn] of tests) {
