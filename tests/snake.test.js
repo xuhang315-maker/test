@@ -122,12 +122,35 @@ async function testRestartResetsScoreAndPhase() {
   });
 }
 
+async function testTouchControlsStartAndPause() {
+  await withPage(async (page) => {
+    await page.click("#touchRight");
+    await page.waitForTimeout(200);
+    await page.click("#touchPause");
+
+    const result = await page.evaluate(() => ({
+      status: document.getElementById("statusText").textContent,
+      overlayVisible: document.getElementById("overlay").classList.contains("visible"),
+      head: window.SnakeGame.createGame(0).getState().snake[0]
+    }));
+
+    if (result.status !== "状态：已暂停") {
+      throw new Error(`Expected paused status from touch controls, got ${result.status}`);
+    }
+
+    if (!result.overlayVisible) {
+      throw new Error("Expected overlay visible after touch pause");
+    }
+  });
+}
+
 async function main() {
   const tests = [
     ["initial state", testInitialState],
     ["food spawn", testFoodNeverSpawnsOnSnake],
     ["collision", testCollisionEndsGame],
-    ["restart", testRestartResetsScoreAndPhase]
+    ["restart", testRestartResetsScoreAndPhase],
+    ["touch controls", testTouchControlsStartAndPause]
   ];
 
   for (const [name, testFn] of tests) {
